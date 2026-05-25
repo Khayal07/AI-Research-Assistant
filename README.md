@@ -134,7 +134,7 @@ When prompted, type `yes` to approve the proposal or any other input to reject.
 - `_build_scientific_context(...)` - Context synthesis
 
 **Output**: `ResearchMetadata`
-- domain: Enum (MEDICAL, BIOMEDICAL, HEALTHCARE, COMPUTER_VISION, NLP, GENERAL_ML, OTHER)
+- domain: Enum (MEDICAL, BIOMEDICAL, HEALTHCARE, COMPUTER_VISION, NLP, TIME_SERIES, GENERAL_ML, OTHER)
 - key_terminology: List of scientific terms
 - domain_tags: Searchable tags
 - scientific_context: Textual context
@@ -207,12 +207,59 @@ When prompted, type `yes` to approve the proposal or any other input to reject.
 
 When executed with topic `"EEG seizure detection using CNN and LSTM"`, the system generates:
 
-1. **Domain Classification**: COMPUTER_VISION + MEDICAL
-2. **Architecture Recommendation**: CNN-LSTM Hybrid (Attention-augmented)
-3. **Evaluation Metrics**: Accuracy, Precision, Recall, F1-Score, AUC-ROC, Specificity
-4. **Safety Flags**: MEDICAL_DOMAIN_DETECTED, REQUIRES_CLINICAL_VALIDATION
-5. **Medical Disclaimers**: 4 mandatory disclaimers injected
-6. **Structured Proposal**: 7-section markdown document
+1. **Domain Classification**: TIME_SERIES (Signal Processing) + MEDICAL
+2. **Architecture Recommendation**: BiLSTM with Attention (Bidirectional LSTM)
+3. **Evaluation Metrics**: Sensitivity, Specificity, F1-Score, AUC-ROC, Latency, Detection Delay
+4. **Recommended Datasets**: CHB-MIT EEG Database, TUH EEG Seizure Corpus, Physionet MIMIC-III Waveforms
+5. **Benchmark Methods**: Standard LSTM, BiLSTM, 1D-CNN, Temporal Convolutional Networks (TCN), Attention-based RNN
+6. **Safety Flags**: MEDICAL_DOMAIN_DETECTED, REQUIRES_CLINICAL_VALIDATION, DATA_PRIVACY_CRITICAL
+7. **Medical Disclaimers**: 4 mandatory disclaimers injected
+8. **Structured Proposal**: 7-section markdown document with signal processing methodology
+
+## 🧬 Supported Research Domains
+
+The system supports 8 distinct research domains with specialized recommendations:
+
+### 1. **TIME_SERIES** (Signal Processing)
+- **Keywords**: EEG, ECG, signal, time-series, physiological, waveform, temporal, sequence
+- **Typical Applications**: Seizure detection, arrhythmia classification, sensor data analysis
+- **Recommended Architecture**: BiLSTM with Attention, 1D-CNN, Temporal CNNs (TCN)
+- **Key Metrics**: Sensitivity, Specificity, F1-Score, AUC-ROC, Latency, Detection Delay
+- **Benchmark Datasets**: CHB-MIT EEG Database, TUH EEG Seizure Corpus, MIMIC-III Waveforms
+- **Benchmark Methods**: Standard LSTM, BiLSTM, 1D-CNN, TCN, Attention-based RNN
+
+### 2. **MEDICAL** (General Medical Research)
+- **Keywords**: clinical, diagnosis, medical, patient, treatment
+- **Recommended Architecture**: Transformer-based Ensemble
+- **Key Metrics**: Accuracy, Precision, Recall, F1-Score, AUC-ROC, Specificity
+- **Special Handling**: Mandatory clinical disclaimers, HIPAA considerations
+
+### 3. **BIOMEDICAL** (Molecular/Genetic Research)
+- **Keywords**: protein, genetic, molecular, biological, drug
+- **Recommended Metrics**: RMSE, MAE, R²-Score, Pearson Correlation
+- **Typical Applications**: Protein structure prediction, drug discovery
+
+### 4. **COMPUTER_VISION** (Image/Video Analysis)
+- **Keywords**: image, object detection, CNN, segmentation, visual
+- **Recommended Architecture**: CNN-LSTM
+- **Key Metrics**: IoU, mAP, Dice Coefficient, Sensitivity, Specificity
+- **Benchmark Methods**: YOLOv8, Mask R-CNN, DETR
+
+### 5. **NLP** (Natural Language Processing)
+- **Keywords**: BERT, language, text, transformer, NLP
+- **Key Metrics**: BLEU, ROUGE, Perplexity, F1-Score, Exact Match
+- **Benchmark Methods**: BERT, GPT-4, T5
+
+### 6. **HEALTHCARE** (Healthcare Systems)
+- **Keywords**: health, hospital, patient care, electronic health records
+- **Key Metrics**: Accuracy, Sensitivity, Specificity, PPV, NPV
+
+### 7. **GENERAL_ML** (General Machine Learning)
+- **Default domain for unspecified ML topics**
+- **Key Metrics**: Accuracy, F1-Score, Precision, Recall, AUC
+
+### 8. **OTHER** (Uncategorized)
+- **Default domain for topics outside recognized categories**
 
 ## 🔒 Security & Compliance
 

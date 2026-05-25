@@ -30,6 +30,7 @@ class Domain(Enum):
     HEALTHCARE = "healthcare"
     COMPUTER_VISION = "computer_vision"
     NLP = "nlp"
+    TIME_SERIES = "time_series"
     GENERAL_ML = "general_ml"
     OTHER = "other"
 
@@ -95,12 +96,14 @@ class ResearchAgent:
     """
 
     # Domain keyword mappings for automatic classification
+    # NOTE: TIME_SERIES must be checked BEFORE COMPUTER_VISION to avoid misclassifying EEG as vision
     DOMAIN_KEYWORDS = {
+        Domain.TIME_SERIES: ["eeg", "ecg", "signal", "time-series", "time series", "physiological", "waveform", "temporal", "sequence"],
         Domain.MEDICAL: ["medical", "clinical", "diagnosis", "disease", "treatment", "patient"],
         Domain.BIOMEDICAL: ["biomedical", "biological", "genetic", "protein", "cell", "tissue"],
         Domain.HEALTHCARE: ["healthcare", "health", "wellness", "therapy", "recovery"],
-        Domain.COMPUTER_VISION: ["cnn", "image", "vision", "detection", "segmentation", "visual"],
-        Domain.NLP: ["nlp", "language", "text", "nlp", "bert", "transformer", "bert"],
+        Domain.COMPUTER_VISION: ["image", "vision", "detection", "segmentation", "visual"],
+        Domain.NLP: ["nlp", "language", "text", "bert", "transformer"],
         Domain.GENERAL_ML: ["machine learning", "ml", "neural", "network", "model", "algorithm"],
     }
 
@@ -152,6 +155,9 @@ class ResearchAgent:
         """
         Classify the research topic into a domain category.
         
+        Note: TIME_SERIES is checked first to prevent misclassification of EEG/signal
+        topics as COMPUTER_VISION when they contain architecture keywords (CNN, LSTM).
+        
         Args:
             topic: The research topic string.
             
@@ -160,8 +166,13 @@ class ResearchAgent:
         """
         topic_lower = topic.lower()
 
+        # Check TIME_SERIES first to prevent misclassification of signal processing as vision
+        if any(keyword in topic_lower for keyword in self.DOMAIN_KEYWORDS.get(Domain.TIME_SERIES, [])):
+            return Domain.TIME_SERIES
+
+        # Then check other domains in priority order
         for domain, keywords in self.DOMAIN_KEYWORDS.items():
-            if any(keyword in topic_lower for keyword in keywords):
+            if domain != Domain.TIME_SERIES and any(keyword in topic_lower for keyword in keywords):
                 return domain
 
         return Domain.OTHER
@@ -179,6 +190,7 @@ class ResearchAgent:
         """
         # Simulate terminology extraction
         terminology_map = {
+            Domain.TIME_SERIES: ["signal processing", "temporal dynamics", "feature extraction", "time-series analysis"],
             Domain.MEDICAL: ["diagnosis", "clinical", "patient cohort", "epidemiology"],
             Domain.BIOMEDICAL: ["biological pathways", "molecular mechanisms", "proteomics"],
             Domain.HEALTHCARE: ["preventive medicine", "intervention", "clinical outcomes"],
@@ -203,14 +215,28 @@ class ResearchAgent:
             List of domain tag strings.
         """
         tags = [domain.value]
-        if "eeg" in topic.lower():
+        topic_lower = topic.lower()
+        
+        # Time-series specific tags
+        if "eeg" in topic_lower:
             tags.append("eeg-signal-processing")
-        if "seizure" in topic.lower():
+        if "ecg" in topic_lower:
+            tags.append("ecg-analysis")
+        if "seizure" in topic_lower:
             tags.append("seizure-detection")
-        if "cnn" in topic.lower():
-            tags.append("convolutional-neural-networks")
-        if "lstm" in topic.lower():
+        if "time-series" in topic_lower or "time series" in topic_lower:
+            tags.append("temporal-analysis")
+        
+        # Architecture tags (context-aware)
+        if "lstm" in topic_lower:
             tags.append("recurrent-neural-networks")
+        if "bilstm" in topic_lower:
+            tags.append("bidirectional-lstm")
+        if "1d-cnn" in topic_lower or "1dcnn" in topic_lower:
+            tags.append("1d-convolution")
+        if "cnn" in topic_lower and domain != Domain.TIME_SERIES:
+            tags.append("convolutional-neural-networks")
+        
         return tags
 
     def _build_scientific_context(
@@ -256,6 +282,10 @@ class MethodologyAgent:
 
     # Architecture recommendations by domain
     ARCHITECTURE_RECOMMENDATIONS = {
+        Domain.TIME_SERIES: {
+            "architecture": "BiLSTM with Attention (Bidirectional LSTM)",
+            "description": "Captures temporal dependencies in both directions for signal sequences. Superior to unidirectional LSTM for physiological signal analysis.",
+        },
         Domain.MEDICAL: {
             "architecture": "Transformer-based Ensemble",
             "description": "Multi-head attention mechanisms for medical data analysis",
@@ -266,7 +296,7 @@ class MethodologyAgent:
         },
         Domain.COMPUTER_VISION: {
             "architecture": "CNN-LSTM Hybrid (Attention-augmented)",
-            "description": "Combines spatial feature extraction with temporal modeling",
+            "description": "Combines spatial feature extraction with temporal modeling for video/image sequences",
         },
         Domain.NLP: {
             "architecture": "Transformer (BERT/GPT-based)",
@@ -284,6 +314,7 @@ class MethodologyAgent:
 
     # Evaluation metrics by domain
     EVALUATION_METRICS = {
+        Domain.TIME_SERIES: ["Sensitivity", "Specificity", "F1-Score", "AUC-ROC", "Latency", "Detection Delay"],
         Domain.MEDICAL: ["Accuracy", "Precision", "Recall", "F1-Score", "AUC-ROC", "Specificity"],
         Domain.BIOMEDICAL: ["RMSE", "MAE", "R²-Score", "Pearson Correlation", "Validation Loss"],
         Domain.COMPUTER_VISION: ["IoU", "mAP", "Dice Coefficient", "Sensitivity", "Specificity"],
@@ -382,6 +413,7 @@ class MethodologyAgent:
             List of dataset names.
         """
         datasets_map = {
+            Domain.TIME_SERIES: ["CHB-MIT EEG Database", "TUH EEG Seizure Corpus", "Physionet MIMIC-III Waveforms", "Temple University Hospital (TUH) EEG Database"],
             Domain.MEDICAL: ["ImageNet-Medical", "ChexPert", "MIMIC-III"],
             Domain.BIOMEDICAL: ["UniProt", "STRING Database", "PDBbind"],
             Domain.COMPUTER_VISION: ["COCO", "ImageNet", "Pascal VOC"],
@@ -402,6 +434,7 @@ class MethodologyAgent:
             List of benchmark method names.
         """
         benchmarks_map = {
+            Domain.TIME_SERIES: ["Standard LSTM", "Bidirectional LSTM (BiLSTM)", "1D-CNN", "Temporal Convolutional Networks (TCN)", "Attention-based RNN"],
             Domain.MEDICAL: ["ResNet50-Medical", "EfficientNet-B4", "Vision Transformer"],
             Domain.BIOMEDICAL: ["AlphaFold2", "ESMFold", "OmegaFold"],
             Domain.COMPUTER_VISION: ["YOLOv8", "Mask R-CNN", "DETR"],

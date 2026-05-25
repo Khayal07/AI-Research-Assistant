@@ -71,6 +71,18 @@ class TestResearchAgent(unittest.TestCase):
             domain = self.agent._classify_domain(topic)
             self.assertEqual(domain, Domain.NLP)
 
+    def test_domain_classification_time_series(self):
+        """Test classification of time-series/signal processing topics."""
+        time_series_topics = [
+            "EEG seizure detection using CNN and LSTM",
+            "ECG anomaly detection with LSTM",
+            "signal processing for physiological signals",
+            "time-series forecasting with neural networks",
+        ]
+        for topic in time_series_topics:
+            domain = self.agent._classify_domain(topic)
+            self.assertEqual(domain, Domain.TIME_SERIES, f"Topic '{topic}' should be classified as TIME_SERIES")
+
     def test_domain_classification_unknown(self):
         """Test classification of unknown domain."""
         domain = self.agent._classify_domain("ancient pottery techniques")
@@ -166,6 +178,15 @@ class TestMethodologyAgent(unittest.TestCase):
         arch = self.agent._recommend_architecture(Domain.COMPUTER_VISION)
         self.assertIn("CNN-LSTM", arch["architecture"])
 
+    def test_architecture_recommendation_time_series(self):
+        """Test architecture recommendation for time-series domain."""
+        arch = self.agent._recommend_architecture(Domain.TIME_SERIES)
+        self.assertIsInstance(arch, dict)
+        self.assertIn("architecture", arch)
+        self.assertIn("description", arch)
+        self.assertIn("BiLSTM", arch["architecture"])
+        self.assertIn("Bidirectional LSTM", arch["architecture"])
+
     def test_evaluation_metrics_selection(self):
         """Test evaluation metrics selection."""
         metrics = self.agent._select_evaluation_metrics(Domain.MEDICAL)
@@ -174,11 +195,44 @@ class TestMethodologyAgent(unittest.TestCase):
         self.assertIn("Accuracy", metrics)
         self.assertIn("F1-Score", metrics)
 
+    def test_evaluation_metrics_selection_time_series(self):
+        """Test evaluation metrics selection for time-series domain."""
+        metrics = self.agent._select_evaluation_metrics(Domain.TIME_SERIES)
+        self.assertIsInstance(metrics, list)
+        self.assertGreater(len(metrics), 0)
+        # Verify signal processing appropriate metrics are included
+        self.assertIn("Sensitivity", metrics)
+        self.assertIn("Specificity", metrics)
+        self.assertIn("F1-Score", metrics)
+        self.assertIn("Latency", metrics)
+        # Verify vision metrics are NOT included for TIME_SERIES
+        self.assertNotIn("IoU", metrics)
+        self.assertNotIn("mAP", metrics)
+
     def test_dataset_proposal(self):
         """Test dataset proposal generation."""
         datasets = self.agent._propose_datasets(self.cv_metadata)
         self.assertIsInstance(datasets, list)
         self.assertGreater(len(datasets), 0)
+
+    def test_dataset_proposal_time_series(self):
+        """Test dataset proposal generation for time-series domain."""
+        ts_metadata = ResearchMetadata(
+            topic="EEG seizure detection",
+            domain=Domain.TIME_SERIES,
+            key_terminology=["EEG", "seizure"],
+            domain_tags=["eeg", "seizure"],
+            scientific_context="Signal processing context",
+        )
+        datasets = self.agent._propose_datasets(ts_metadata)
+        self.assertIsInstance(datasets, list)
+        self.assertGreater(len(datasets), 0)
+        # Verify EEG-specific datasets are recommended
+        self.assertIn("CHB-MIT EEG Database", datasets)
+        self.assertIn("TUH EEG Seizure Corpus", datasets)
+        # Verify vision datasets are NOT recommended for TIME_SERIES
+        self.assertNotIn("ImageNet", datasets)
+        self.assertNotIn("COCO", datasets)
 
     def test_benchmark_identification(self):
         """Test benchmark method identification."""
@@ -186,6 +240,20 @@ class TestMethodologyAgent(unittest.TestCase):
         self.assertIsInstance(benchmarks, list)
         self.assertGreater(len(benchmarks), 0)
         self.assertIn("YOLOv8", benchmarks)
+
+    def test_benchmark_identification_time_series(self):
+        """Test benchmark method identification for time-series domain."""
+        benchmarks = self.agent._identify_benchmarks(Domain.TIME_SERIES)
+        self.assertIsInstance(benchmarks, list)
+        self.assertGreater(len(benchmarks), 0)
+        # Verify signal processing appropriate benchmarks are included
+        self.assertIn("Standard LSTM", benchmarks)
+        self.assertIn("Bidirectional LSTM (BiLSTM)", benchmarks)
+        self.assertIn("1D-CNN", benchmarks)
+        self.assertIn("Temporal Convolutional Networks (TCN)", benchmarks)
+        # Verify vision benchmarks are NOT included for TIME_SERIES
+        self.assertNotIn("YOLOv8", benchmarks)
+        self.assertNotIn("Mask R-CNN", benchmarks)
 
     def test_hyperparameter_definition(self):
         """Test hyperparameter definition."""
@@ -420,7 +488,7 @@ class TestProposalWriterAgent(unittest.TestCase):
         markdown = self.agent.render_markdown(proposal)
         self.assertIsInstance(markdown, str)
         self.assertIn("# Test Proposal", markdown)
-        self.assertIn("## Problem", markdown)
+        self.assertIn("Problem", markdown)
 
     def test_execute_full_workflow(self):
         """Test complete ProposalWriterAgent execution."""

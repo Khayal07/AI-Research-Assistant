@@ -189,17 +189,23 @@ class ResearchMetadata:
 
 **Domain Classification Logic**:
 ```
-Topic → [Keyword Matching] → Domain Enum
+Topic → [Keyword Matching with Priority] → Domain Enum
   ↓
-  Matches medical keywords
-  ├─ YES → Domain.MEDICAL
-  ├─ YES (biomedical) → Domain.BIOMEDICAL
-  ├─ YES (health) → Domain.HEALTHCARE
-  ├─ YES (vision/image) → Domain.COMPUTER_VISION
-  ├─ YES (language/text) → Domain.NLP
-  ├─ YES (ML/neural) → Domain.GENERAL_ML
-  └─ NO → Domain.OTHER
+  Check TIME_SERIES keywords first (EEG, ECG, signal, time-series, etc.)
+  ├─ YES → Domain.TIME_SERIES
+  ├─ NO, check medical keywords → Domain.MEDICAL
+  ├─ NO, check biomedical keywords → Domain.BIOMEDICAL
+  ├─ NO, check healthcare keywords → Domain.HEALTHCARE
+  ├─ NO, check vision keywords → Domain.COMPUTER_VISION
+  ├─ NO, check NLP keywords → Domain.NLP
+  ├─ NO, check general ML keywords → Domain.GENERAL_ML
+  └─ NO matches → Domain.OTHER
 ```
+
+**Implementation Notes**:
+- TIME_SERIES is checked FIRST to prevent misclassification of physiological signals (EEG, ECG) as computer vision
+- Keywords are domain-specific: "EEG" uniquely identifies time-series signal processing
+- Medical terminology triggers multiple domain checks due to cross-domain nature of clinical applications
 
 **Extensibility Point**: Add new domains by:
 1. Adding to `Domain` enum
@@ -236,6 +242,7 @@ class MethodologyRecommendation:
 **Architecture Selection Matrix**:
 ```
 Domain → Architecture Mapping
+├─ TIME_SERIES → BiLSTM with Attention (Bidirectional LSTM)
 ├─ MEDICAL → Transformer-based Ensemble
 ├─ BIOMEDICAL → Graph Neural Networks (GNN)
 ├─ COMPUTER_VISION → CNN-LSTM Hybrid
@@ -247,6 +254,7 @@ Domain → Architecture Mapping
 **Metrics Selection Logic**:
 ```
 Domain → Evaluation Metrics
+├─ TIME_SERIES: [Sensitivity, Specificity, F1, AUC-ROC, Latency, Detection Delay]
 ├─ MEDICAL: [Accuracy, Precision, Recall, F1, AUC-ROC, Specificity]
 ├─ BIOMEDICAL: [RMSE, MAE, R², Pearson Correlation, Val Loss]
 ├─ COMPUTER_VISION: [IoU, mAP, Dice, Sensitivity, Specificity]
