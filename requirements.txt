@@ -1,0 +1,21 @@
+# AI Research Assistant - Requirements File
+# This file is empty because the system uses only Python standard library
+# No external dependencies are required!
+
+# Python Version: 3.8+
+# All modules used are from Python standard library:
+# - dataclasses (Python 3.7+)
+# - typing (standard library)
+# - enum (standard library)
+# - json (standard library)
+
+# To verify installation:
+# python -c "import sys; print(f'Python {sys.version}')"
+
+# To run the system:
+# python ai_research_assistant.py
+
+# To run tests:
+# python test_ai_research_assistant.py
+
+# No pip install needed!
